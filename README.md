@@ -37,15 +37,15 @@ Không cần cài thêm phần mềm: mở thư mục trong Agent là dùng đư
 
 ## ✨ Tính năng
 
-|     | Tính năng | Mô tả |
-| :-: | --------- | ----- |
-| 📖 | **Dịch PDF** | Tiếng Anh sang tiếng Việt, xuất đồng thời HTML và PDF (HTML thường hiển thị tốt hơn) |
-| 🖼️ | **Tách hình tự động** | Mô hình bố cục Egret Medium (ONNX, chạy trên CPU) tìm hình và sơ đồ, kể cả với PDF scan |
-| 🧩 | **Hai chế độ trình bày** | Mặc định một cột dễ đọc; yêu cầu "bảo toàn thiết kế/layout" để giữ bố cục từng trang |
-| 📚 | **Chế độ Sách** | Dành cho sách, giáo trình, chương: khổ trang cố định, ngắt trang theo nội dung đã dịch |
-| 🧵 | **Tài liệu dài** | Dịch theo khúc bằng subagent, có lập kế hoạch khúc và kiểm tra toàn vẹn bản dịch |
-| ✅ | **Tự kiểm tra** | Auto-QA cho HTML đầu ra và vòng kiểm tra dàn trang bằng ảnh trước khi giao |
-| 🔁 | **Không ghi đè** | Dịch lại cùng một tệp sẽ tự thêm hậu tố `_2`, `_3`... |
+|     | Tính năng                | Mô tả                                                                                   |
+| :-: | ------------------------ | --------------------------------------------------------------------------------------- |
+| 📖  | **Dịch PDF**             | Tiếng Anh sang tiếng Việt, xuất đồng thời HTML và PDF (HTML thường hiển thị tốt hơn)    |
+| 🖼️  | **Tách hình tự động**    | Mô hình bố cục Egret Medium (ONNX, chạy trên CPU) tìm hình và sơ đồ, kể cả với PDF scan |
+| 🧩  | **Hai chế độ trình bày** | Mặc định một cột dễ đọc; yêu cầu "bảo toàn thiết kế/layout" để giữ bố cục từng trang    |
+| 📚  | **Chế độ Sách**          | Dành cho sách, giáo trình, chương: khổ trang cố định, ngắt trang theo nội dung đã dịch  |
+| 🧵  | **Tài liệu dài**         | Dịch theo khúc bằng subagent, có lập kế hoạch khúc và kiểm tra toàn vẹn bản dịch        |
+| ✅  | **Tự kiểm tra**          | Auto-QA cho HTML đầu ra và vòng kiểm tra dàn trang bằng ảnh trước khi giao              |
+| 🔁  | **Không ghi đè**         | Dịch lại cùng một tệp sẽ tự thêm hậu tố `_2`, `_3`...                                   |
 
 > Giới hạn an toàn: tối đa **300 trang** và **1.000 hình** cho mỗi tệp PDF. Với sách hoặc tài liệu dài hơn, nên tách theo chương trước khi dịch.
 
@@ -67,19 +67,19 @@ Trang 60 của sách gốc (bên trái) có chữ, ba hình con a/b/c, danh sác
 
 **Máy người dùng:**
 
-| Thành phần | Yêu cầu |
-| ---------- | ------- |
-| **Hệ điều hành** | Windows 10 hoặc 11, **64-bit (x64)** |
-| **PowerShell** | Windows PowerShell 5.1 (có sẵn) hoặc PowerShell 7+ |
-| **Dung lượng** | Khoảng 220 MB sau khi giải nén (gồm PyMuPDF, ONNX Runtime và mô hình Egret ~75 MB) |
-| **Phần cứng** | CPU phổ thông, không cần GPU; tách ảnh khoảng 1 giây/trang |
-| **Trình duyệt** *(tùy chọn)* | Microsoft Edge hoặc Google Chrome, để xuất PDF. Không có thì vẫn có tệp `*_vi.html` |
-| **Agent** | Một trong: Antigravity, Claude Code (tab Code trong ứng dụng desktop), OpenCode |
+| Thành phần                   | Yêu cầu                                                                             |
+| ---------------------------- | ----------------------------------------------------------------------------------- |
+| **Hệ điều hành**             | Windows 10 hoặc 11, **64-bit (x64)**                                                |
+| **PowerShell**               | Windows PowerShell 5.1 (có sẵn) hoặc PowerShell 7+                                  |
+| **Dung lượng**               | Khoảng 220 MB sau khi giải nén (gồm PyMuPDF, ONNX Runtime và mô hình Egret ~75 MB)  |
+| **Phần cứng**                | CPU phổ thông, không cần GPU; tách ảnh khoảng 1 giây/trang                          |
+| **Trình duyệt** _(tùy chọn)_ | Microsoft Edge hoặc Google Chrome, để xuất PDF. Không có thì vẫn có tệp `*_vi.html` |
+| **Agent**                    | Một trong: Antigravity, Claude Code (tab Code trong ứng dụng desktop), OpenCode     |
 
-**Máy phát triển** *(chỉ khi dựng lại công cụ)*:
+**Máy phát triển** _(chỉ khi dựng lại công cụ)_:
 
-| Thành phần | Yêu cầu |
-| ---------- | ------- |
+| Thành phần | Yêu cầu                                                                             |
+| ---------- | ----------------------------------------------------------------------------------- |
 | **Python** | 3.12.7 đúng phiên bản, kèm các gói đã ghim trong `tools/src/requirements-build.txt` |
 
 ---
@@ -94,14 +94,15 @@ Trang 60 của sách gốc (bên trái) có chữ, ba hình con a/b/c, danh sác
 3. Đặt tệp PDF vào `input/` nếu tệp lớn hơn 10 MB (giới hạn tải lên từ khung chat của Antigravity). Tệp nhỏ có thể kéo thả vào khung chat.
 4. Gõ yêu cầu dịch:
 
-| Yêu cầu | Kết quả |
-| ------- | ------- |
-| `Dịch input/bao-cao.pdf sang tiếng Việt.` | Bản đọc một cột, ở cả HTML và PDF |
-| `Dịch input/bao-cao.pdf sang tiếng Việt và bảo toàn thiết kế/layout.` | Bản giữ bố cục từng trang |
+| Yêu cầu                                                               | Kết quả                           |
+| --------------------------------------------------------------------- | --------------------------------- |
+| `Dịch input/bao-cao.pdf sang tiếng Việt.`                             | Bản đọc một cột, ở cả HTML và PDF |
+| `Dịch input/bao-cao.pdf sang tiếng Việt và bảo toàn thiết kế/layout.` | Bản giữ bố cục từng trang         |
 
 > Chế độ giữ bố cục tốn token hơn đáng kể (khoảng gấp đôi), chỉ nên dùng khi cần.
 
 **Lưu ý:**
+
 - Với Antigravity, chế độ **Turbo** giảm số lần xác nhận lệnh, nhưng chỉ nên dùng với PDF từ nguồn tin cậy.
 - Nếu thư mục nằm trong vùng đồng bộ đám mây (OneDrive, Google Drive, Dropbox), bật tùy chọn giữ tệp ngoại tuyến để `extract_assets.exe` nạp đủ thư viện và mô hình.
 
@@ -208,13 +209,13 @@ PDF-Translation/
 
 ## 📚 Tài liệu
 
-| Tài liệu | Nội dung | Người đọc chính |
-| -------- | -------- | --------------- |
-| [AGENTS.md](./AGENTS.md) | Quy tắc dịch, an toàn dữ liệu PDF, phạm vi ghi tệp | Mọi AI Agent |
-| [SKILL.md (mặc định)](./.agents/skills/pdf-to-html-vi/SKILL.md) | Quy trình 4 bước của skill `pdf-to-html-vi` | Agent |
-| [SKILL.md (giữ bố cục)](./.agents/skills/pdf-to-html-vi-layout/SKILL.md) | Quy trình tách pha của skill `pdf-to-html-vi-layout` | Agent |
-| [Chế độ Sách](./.agents/skills/pdf-to-html-vi-layout/si_book_mode.md) | Quy tắc cho sách, giáo trình, chương | Agent |
-| [Giấy phép bên thứ ba](./THIRD_PARTY_LICENSES.md) | Thành phần, giấy phép và nguồn gốc | Người dùng, người phát triển |
+| Tài liệu                                                                 | Nội dung                                             | Người đọc chính              |
+| ------------------------------------------------------------------------ | ---------------------------------------------------- | ---------------------------- |
+| [AGENTS.md](./AGENTS.md)                                                 | Quy tắc dịch, an toàn dữ liệu PDF, phạm vi ghi tệp   | Mọi AI Agent                 |
+| [SKILL.md (mặc định)](./.agents/skills/pdf-to-html-vi/SKILL.md)          | Quy trình 4 bước của skill `pdf-to-html-vi`          | Agent                        |
+| [SKILL.md (giữ bố cục)](./.agents/skills/pdf-to-html-vi-layout/SKILL.md) | Quy trình tách pha của skill `pdf-to-html-vi-layout` | Agent                        |
+| [Chế độ Sách](./.agents/skills/pdf-to-html-vi-layout/si_book_mode.md)    | Quy tắc cho sách, giáo trình, chương                 | Agent                        |
+| [Giấy phép bên thứ ba](./THIRD_PARTY_LICENSES.md)                        | Thành phần, giấy phép và nguồn gốc                   | Người dùng, người phát triển |
 
 ---
 
@@ -256,9 +257,27 @@ Có thể làm sau:
 
 <div align="center">
 
-**Nguyễn Trọng Đạt**
-<br />
-<sub>Developer</sub>
+<table>
+  <tr>
+    <td align="center" width="220">
+      <a href="https://github.com/copirlo20">
+        <img src="https://api.dicebear.com/9.x/initials/svg?seed=Nguy%E1%BB%85n%20Tr%E1%BB%8Dng%20%C4%90%E1%BA%A1t&backgroundColor=1556b8&textColor=ffffff&radius=50" width="96" alt="Nguyễn Trọng Đạt" />
+      </a>
+      <br />
+      <b>Nguyễn Trọng Đạt</b>
+      <br />
+      <sub>Developer</sub>
+    </td>
+    <td align="left">
+      <p>👋 Xin chào! Mình là người xây dựng <b>PDF Translation </b>.</p>
+      <p>
+        🐙 GitHub: <a href="https://github.com/copirlo20">copirlo20</a><br />
+        📧 Email: <a href="mailto:copirlo20@gmail.com">copirlo20@gmail.com</a><br />
+        💜 Donate (TPBank): <code>050296 99999</code> · NGUYEN TRONG DAT
+      </p>
+    </td>
+  </tr>
+</table>
 
 </div>
 
