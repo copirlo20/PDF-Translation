@@ -1,0 +1,40 @@
+# ---- Dữ liệu người dùng & kết quả dịch (giữ lại chỉ thư mục) ----
+input/*
+!input/.gitkeep
+output/
+work/*
+!work/.gitkeep
+
+# ---- Bản dựng trung gian (không commit) ----
+tools/models/
+tools/build/
+tools/dist/
+*.spec
+__pycache__/
+*.py[cod]
+*.pyc
+
+# ---- Cấu hình cá nhân của Claude Code (không chia sẻ) ----
+.claude/settings.local.json
+.claude/*.local.*
+
+# ---- Biến môi trường & bí mật ----
+.env
+.env.*
+*.key
+*.pem
+credentials.json
+
+# ---- Trình soạn thảo & hệ điều hành ----
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---- Tệp tạm ----
+*.tmp
+*.bak
+*.log

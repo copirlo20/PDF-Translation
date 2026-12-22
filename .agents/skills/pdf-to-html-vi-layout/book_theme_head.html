@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<!--
+  MẪU GLOBAL CSS CHẾ ĐỘ SÁCH (book mode) — rút ra từ chương 1–4 (Kurose & Ross). Xem si_book_mode.md.
+  CÁCH DÙNG: sao chép tệp này thành work\theme_head.html, rồi CHỈ sửa:
+    1. Thay __TIEU_DE_TAI_LIEU__ trong thẻ title.
+    2. Khổ trang: tỷ lệ cao/rộng của trang gốc. Giữ rộng 816px, đặt cao = round(816 × cao_gốc / rộng_gốc)
+       (mẫu: 1010px cho sách 187×232 mm). Thay MỌI chỗ "1010px" (--page-height, 3 dòng @page size) và "1009px" (= cao − 1).
+    3. Bảng màu --doc-primary / --doc-accent / --doc-box... theo màu chủ đạo của sách; lề .pdf-page.flow (78px) nếu lề gốc khác.
+    4. Nếu bài có LaTeX: thêm đúng 1 thẻ script MathJax bản 3.2.2 (xem si_layout.md, Mục 3, ý 6). Không thì bỏ.
+  KHÔNG đặt CSP, script lọc MathJax hay khối style theo #pdf-page-N chung ở đây (html_packager.ps1 tự tiêm CSP/lọc; CSS theo trang
+  do từng khúc ghi trong chunk_XX_sections.html).
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TIEU_DE_TAI_LIEU__ (bản dịch tiếng Việt)</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,300..700&display=swap');
+
+/* =========================================================================
+   KHỔ TRANG CỐ ĐỊNH (yêu cầu người dùng): mọi trang 816 × 1010 px
+   (tỷ lệ 1 : 1,238 như trang gốc 187 × 232 mm). Mỗi <section> = đúng 1 tờ.
+   Nội dung mỗi trang PHẢI nằm gọn trong khung — chiều cao vùng nội dung
+   khả dụng ≈ 912px (1010 − 52 đỉnh − 46 đáy). KHÔNG dùng overflow:hidden.
+   Không hiển thị số trang.
+   ========================================================================= */
+:root {
+    --font-sans: 'Inter', 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --page-width: 816px;
+    --page-height: 1010px;
+    --page-pad-x: 64px;
+    --pad-top: 40px;
+    --pad-bottom: 46px;
+    --body-size: 13px;          /* cỡ chữ thân bài trong trang (tương đương ~10pt sách in) */
+    --body-lh: 1.45;
+    --doc-canvas: #e9edf1;
+    --doc-paper: #ffffff;
+    --doc-surface: #f6f8fa;
+    --doc-ink: #222222;
+    --doc-heading: #1f1f1f;
+    --doc-muted: #4a4a4a;
+    --doc-primary: #0e7c7b;     /* xanh ngọc: vạch chương, vạch mục, tiêu đề phụ */
+    --doc-accent: #a3182c;      /* đỏ: nhãn "Hình 1.x" */
+    --doc-border: #8a8a8a;
+    --doc-rule: #4d4d4d;        /* đường kẻ mảnh trên đầu hình */
+    --doc-box: #c7ddf0;         /* nền hộp "Lịch sử tình huống" */
+    --doc-box-head: #0b4f7c;    /* chữ tiêu đề hộp */
+    --doc-quote-rule: #1e88d0;  /* vạch xanh dương trên/dưới khối định nghĩa */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 18px; }
+
+body {
+    margin: 0;
+    padding: 28px 16px;
+    background-color: var(--doc-canvas);
+    color: var(--doc-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+}
+
+/* ---------- Khung trang cố định ---------- */
+.pdf-page {
+    position: relative;
+    width: var(--page-width);
+    min-height: var(--page-height);
+    height: auto;
+    margin: 0 auto 28px;
+    padding: var(--pad-top) var(--page-pad-x) var(--pad-bottom);
+    background-color: var(--doc-paper);
+    border: 1px solid #d5dbe2;
+    border-radius: 2px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.10);
+    font-size: var(--body-size);
+    line-height: var(--body-lh);
+}
+/* Trang chẵn (verso — tiêu đề lặp bên trái) và trang lẻ (recto — tiêu đề lặp bên phải).
+   Giữ cảm giác lề lệch của sách gốc nhưng nới vùng chữ để chứa tiếng Việt. */
+.pdf-page.verso { padding-left: 104px; padding-right: 52px; }
+.pdf-page.recto { padding-left: 64px;  padding-right: 92px; }
+/* Trang tràn lề (bìa, ảnh toàn trang) */
+.pdf-page.full-bleed { padding: 0; overflow: visible; }
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--doc-heading);
+    line-height: 1.25;
+    margin-top: 1.1em;
+    margin-bottom: 0.45em;
+    break-after: avoid;
+    page-break-after: avoid;
+}
+.pdf-page > :first-child { margin-top: 0; }
+
+/* ---------- Đoạn văn thân bài: căn đều, thụt đầu dòng đoạn thứ hai trở đi, không giãn đoạn ---------- */
+.pdf-page p { margin: 0; text-align: justify; hyphens: manual; }
+.pdf-page p + p { text-indent: 1.5em; }
+.pdf-page p.noindent, .pdf-page p.cont { text-indent: 0; }
+
+/* ---------- Tiêu đề lặp (running header) — KHÔNG có số trang ---------- */
+.running-header {
+    font-size: 12px;
+    line-height: 1.3;
+    color: #333333;
+    margin: 0 0 16px;
+    font-style: normal;
+}
+.pdf-page.verso .running-header { margin-left: -64px; text-align: left; }
+.pdf-page.recto .running-header { margin-right: -56px; text-align: right; }
+
+/* ---------- Trang mở chương: số chương giữa hai vạch xanh ngọc + tên chương chữ mảnh cỡ lớn ---------- */
+.chapter-number {
+    display: flex; align-items: center; gap: 18px;
+    font-size: 44px; font-weight: 600; line-height: 1; color: var(--doc-heading);
+    margin: 30px 0 22px;
+}
+.chapter-number::before, .chapter-number::after { content: ""; flex: 1; height: 6px; background: var(--doc-primary); }
+h1.chapter-title { font-size: 38px; font-weight: 300; line-height: 1.18; margin: 0 0 40px; }
+
+/* Tiêu đề trang phần đầu sách (Về tác giả, Lời nói đầu, Mục lục...): chữ đậm giữa hai vạch xanh ngọc ngắn */
+.front-title {
+    display: flex; align-items: center; gap: 18px; justify-content: center;
+    font-size: 36px; font-weight: 700; line-height: 1.15; color: var(--doc-heading);
+    margin: 34px 0 34px;
+}
+.front-title::before, .front-title::after { content: ""; width: 90px; height: 6px; background: var(--doc-primary); flex-shrink: 0; }
+
+/* Tiêu đề mục cấp 1 (vd "1.1 Internet là gì?"): đậm lớn, có thanh xanh ngọc bên trái */
+h2.sec { font-size: 25px; font-weight: 700; margin: 22px 0 10px -14px; padding-left: 9px; border-left: 6px solid var(--doc-primary); }
+/* Tiêu đề mục cấp 2 (vd "1.1.1 ..."): đậm, màu đen */
+h3.subsec { font-size: 19px; font-weight: 700; margin: 18px 0 8px; }
+/* Tiêu đề cấp 3 (vd "Phép so sánh với con người"): đậm, màu xanh ngọc */
+h4.minor { font-size: 16px; font-weight: 700; color: var(--doc-primary); margin: 16px 0 6px; }
+
+/* ---------- Hình: đường kẻ mảnh phía trên, nhãn "Hình 1.x" màu đỏ, chú thích đặt TRÊN ảnh ---------- */
+figure.book-fig { margin: 10px 0 12px; break-inside: avoid; page-break-inside: avoid; }
+figure.book-fig > figcaption:first-child {
+    border-top: 1px solid var(--doc-rule);
+    padding-top: 5px; margin: 0 0 8px;
+    font-size: 13px; color: var(--doc-ink); line-height: 1.35;
+}
+.fig-num { color: var(--doc-accent); font-weight: 700; font-size: 16px; margin-right: 6px; }
+figure.book-fig img { margin: 0 auto; border-radius: 0; }
+/* Hình có chú thích đặt ở cột lề trái (vd Hình 1.10): lưới 2 cột caption | ảnh */
+figure.fig-side { display: grid; grid-template-columns: 150px 1fr; column-gap: 18px; align-items: start; }
+figure.fig-side > figcaption:first-child { margin: 0; }
+figure.fig-side > * { min-width: 0; }
+/* Biến thể chú thích ở cột lề PHẢI (vd Hình 1.11 trên trang lẻ): ảnh trái | chú thích phải.
+   Viết <figure class="book-fig fig-side cap-right"><figcaption>…</figcaption><img …></figure> */
+figure.fig-side.cap-right { grid-template-columns: 1fr 150px; }
+figure.fig-side.cap-right > figcaption:first-child { order: 2; }
+/* Dòng dịch nhãn chữ trên ảnh: in nghiêng, đặt dưới ảnh */
+.fig-labels { display: block; font-style: italic; font-size: 12px; line-height: 1.35; color: var(--doc-muted); margin-top: 5px; }
+figcaption.labels-only { font-size: 12px; margin-top: 4px; }
+figcaption { font-size: 13px; color: var(--doc-muted); line-height: 1.4; }
+img, svg { max-width: 100%; height: auto; object-fit: contain; display: block; margin: 0 auto; }
+td img, th img { margin: 0.2rem auto; }
+
+/* ---------- Khối định nghĩa nổi bật (vd định nghĩa giao thức): vạch xanh dương dày trên & dưới, chữ nghiêng ---------- */
+.def-block {
+    border-top: 4px solid var(--doc-quote-rule);
+    border-bottom: 4px solid var(--doc-quote-rule);
+    margin: 14px 16px; padding: 12px 34px;
+    font-style: italic; break-inside: avoid; page-break-inside: avoid;
+}
+
+/* ---------- Hộp bên lề "Lịch sử tình huống" / "Nguyên lý thực tiễn": nền xanh nhạt ---------- */
+.case-box {
+    background: var(--doc-box);
+    padding: 12px 14px 14px;
+    margin: 18px 0 8px;
+    break-inside: avoid; page-break-inside: avoid;
+}
+.case-box .box-kicker { font-size: 25px; font-weight: 400; color: var(--doc-box-head); line-height: 1.2; margin: 0 0 8px; }
+.case-box .box-title { font-size: 21px; font-weight: 400; color: var(--doc-heading); line-height: 1.2; margin: 0 0 8px; }
+.case-box p { font-size: 12.5px; line-height: 1.45; }
+
+/* Bài phỏng vấn cuối chương: thanh xanh dương dọc bên trái, câu hỏi chữ mảnh cỡ lớn, câu trả lời cỡ nhỏ hơn thân bài */
+.interview { border-left: 6px solid var(--doc-quote-rule); padding-left: 18px; margin: 0; }
+.interview h3.q { font-size: 22px; font-weight: 300; line-height: 1.2; margin: 14px 0 8px; color: var(--doc-heading); }
+.interview p { font-size: 12.5px; line-height: 1.45; }
+.interview .bio-photo { float: left; width: 150px; margin: 0 16px 8px 0; }
+/* Hộp callout chung (dùng khi không khớp 2 kiểu trên) */
+.callout {
+    border-left: 4px solid var(--doc-primary);
+    background-color: var(--doc-surface);
+    padding: 10px 14px; margin: 12px 0;
+    break-inside: avoid; page-break-inside: avoid;
+}
+
+/* ---------- Danh sách ---------- */
+.pdf-page ul, .pdf-page ol { margin: 6px 0 8px; padding-left: 1.6em; }
+.pdf-page li { margin: 0 0 4px; text-align: justify; }
+
+/* ---------- Mục lục ---------- */
+table.toc { width: 100%; border-collapse: collapse; font-size: var(--body-size); margin: 0; }
+table.toc td { border: none; padding: 2px 4px; vertical-align: top; }
+table.toc td.toc-num { white-space: nowrap; font-weight: 700; width: 1%; padding-right: 12px; }
+table.toc td.toc-page { text-align: right; white-space: nowrap; width: 1%; }
+table.toc tr.toc-chapter td { padding-top: 8px; font-weight: 700; }
+
+/* ---------- Bảng biểu ---------- */
+.table-wrapper { width: 100%; overflow-x: auto; margin: 10px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 10px 0; font-variant-numeric: tabular-nums; }
+.table-wrapper > table { margin: 0; }
+tr { break-inside: avoid; page-break-inside: avoid; }
+th, td { border: 1px solid var(--doc-border); padding: 4px 8px; text-align: left; vertical-align: top; }
+th { background-color: #eef3f3; font-weight: 600; color: var(--doc-heading); }
+table.academic-table th, table.academic-table td { border-left: none; border-right: none; }
+table.academic-table thead th { background: transparent; border-top: 2px solid var(--doc-heading); border-bottom: 1.5px solid var(--doc-heading); }
+table.academic-table tbody tr:last-child td { border-bottom: 2px solid var(--doc-heading); }
+.ws-nowrap { white-space: nowrap; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.table-note { font-size: 12px; color: var(--doc-muted); margin-top: 4px; }
+
+/* ---------- Bài tập / câu hỏi ôn tập: số bài in đậm thụt treo ---------- */
+.problem { display: grid; grid-template-columns: 36px 1fr; column-gap: 6px; margin: 0 0 6px; }
+.problem > .pnum { font-weight: 700; }
+.problem > div { min-width: 0; }
+.problem p + p { text-indent: 0; margin-top: 4px; }
+.section-banner { font-size: 21px; font-weight: 700; color: var(--doc-heading); margin: 16px 0 8px; }
+
+/* ---------- Chú thích cuối trang ---------- */
+.footnotes { margin-top: 14px; padding-top: 6px; border-top: 1px solid var(--doc-border); font-size: 12px; color: var(--doc-muted); line-height: 1.4; }
+.footnotes p { margin: 2px 0; text-indent: 0 !important; }
+ul.ref-list { list-style: none; padding-left: 0; }
+ul.ref-list li { padding-left: 2em; text-indent: -2em; margin-bottom: 0.4em; overflow-wrap: anywhere; }
+
+/* ---------- Mã, công thức ---------- */
+.cjk { font-family: 'Microsoft YaHei', 'Yu Gothic', 'Malgun Gothic', 'Noto Sans CJK SC', sans-serif; }
+pre { background: #f6f8fa; border: 1px solid #dfe3e8; border-radius: 4px; padding: 8px 10px; overflow-x: auto; font-size: 12px; line-height: 1.4; }
+code { font-family: var(--font-mono); font-size: 0.92em; background: #f1f3f5; padding: 0 3px; border-radius: 2px; }
+pre code { background: transparent; padding: 0; font-size: 1em; }
+.eq-row { display: flex; align-items: center; gap: 12px; margin: 8px 0; break-inside: avoid; page-break-inside: avoid; }
+.eq-main { flex: 1; min-width: 0; text-align: center; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.eq-main mjx-container { margin: 0 !important; }
+.eq-num { flex-shrink: 0; font-size: 12.5px; color: var(--doc-muted); white-space: nowrap; }
+
+/* Cột liên tục & lưới (theo si_layout) */
+.multi-column-flow { column-gap: 24px; column-fill: balance; orphans: 2; widows: 2; }
+.cols-2 { columns: 2; }
+.cols-3 { columns: 3; }
+.col-rule { column-rule: 1px solid var(--doc-border); }
+.span-all { column-span: all; }
+.col-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; align-items: start; }
+.col-grid > * { min-width: 0; }
+
+/* ---------- In / xuất PDF: mỗi section đúng 1 tờ 816 × 1010 px, không lề ---------- */
+@media print {
+    @page { size: 816px 1010px; margin: 0; }
+    html { font-size: 18px; }
+    body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+    .eq-main { overflow: visible !important; }
+    .pdf-page {
+        width: 816px !important;
+        min-height: 1009px !important;
+        height: auto !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        break-after: page;
+        page-break-after: always;
+        break-inside: avoid;
+    }
+    .pdf-page:last-of-type { break-after: auto; page-break-after: auto; }
+}
+</style>
+<style>
+/* ===== DÀN TRANG LIỀN MẠCH THEO NỘI DUNG DỊCH =====
+   Khổ trang in cố định 816 × 1010 px, không số trang. Nội dung chảy liên tục,
+   hết trang tự sang trang mới; chỉ bìa/trang tiêu đề (.frame) và các phần lớn (.brk) bắt đầu trang mới. */
+.pdf-page.flow[id] { --body-size: 13px !important; --body-lh: 1.45 !important; }
+.pdf-page.flow {
+    width: 816px; max-width: 100%; min-height: 0 !important; height: auto !important;
+    margin: 0 auto !important; padding: 0 78px !important;
+    border: none !important; box-shadow: none !important; border-radius: 0 !important;
+}
+.pdf-page.flow.brk { margin-top: 28px !important; padding-top: 40px !important; }
+.pdf-page.frame + .pdf-page.flow:not(.brk) { margin-top: 28px !important; padding-top: 40px !important; }
+.pdf-page.flow:has(+ .pdf-page.frame), .pdf-page.flow:has(+ .pdf-page.brk), .pdf-page.flow:last-of-type { padding-bottom: 46px !important; }
+.pdf-page.frame { margin-top: 28px; }
+@media print {
+    @page { size: 816px 1010px; margin: 40px 78px 46px 78px; }
+    @page frame { size: 816px 1010px; margin: 0; }
+    .pdf-page.frame { page: frame; break-before: page; page-break-before: always; break-after: page; page-break-after: always; min-height: 1009px !important; margin: 0 !important; }
+    .pdf-page.flow {
+        width: auto !important; padding: 0 !important; margin: 0 !important;
+        break-after: auto !important; page-break-after: auto !important; break-inside: auto !important;
+    }
+    .pdf-page.flow.brk { break-before: page !important; page-break-before: always !important; padding-top: 0 !important; margin-top: 0 !important; }
+    .pdf-page.flow:has(+ .pdf-page.frame), .pdf-page.flow:has(+ .pdf-page.brk), .pdf-page.flow:last-of-type { padding-bottom: 0 !important; }
+}
+</style>
+<style>
+/* Dàn trang liền mạch — bổ sung: bỏ lề âm lệch theo trang chẵn/lẻ, khôi phục thụt dòng và khoảng cách tiêu đề */
+.pdf-page.flow .hw-cols, .pdf-page.flow .ws-band, .pdf-page.flow .ws-cols, .pdf-page.flow .interview,
+.pdf-page.flow .ws-banner, .pdf-page.flow .hw-banner, .pdf-page.flow figure.book-fig { margin-left: 0 !important; margin-right: 0 !important; }
+.pdf-page.flow:not(.brk) > h2:first-child, .pdf-page.flow:not(.brk) > h3:first-child,
+.pdf-page.flow:not(.brk) > h4:first-child, .pdf-page.flow:not(.brk) > h5:first-child { margin-top: 1.1em !important; }
+.pdf-page.flow p.indent { text-indent: 1.5em !important; }
+/* Hộp tình huống được phép tách qua trang như sách in */
+.pdf-page.flow .case-box { break-inside: auto !important; page-break-inside: auto !important; }
+</style>
+<style>
+/* ===== Typography: không chữ mồ côi, tiêu đề cân bằng ===== */
+.pdf-page p, .pdf-page li, .pdf-page .sub > div, .pdf-page td, .pdf-page figcaption { text-wrap: pretty; }
+.pdf-page h1, .pdf-page h2, .pdf-page h3, .pdf-page h4, .pdf-page h5, .pdf-page .q { text-wrap: balance; }
+/* Không để một dòng lẻ ở đầu/cuối trang (đoạn văn, ý danh sách, ý a/b/c, chú thích): tối thiểu 3 dòng mỗi phía */
+.pdf-page p, .pdf-page li, .pdf-page .sub > div, .pdf-page figcaption { orphans: 3; widows: 3; }
+.pdf-page a { overflow-wrap: anywhere; }
+/* Đoạn có URL dài hoặc nhiều chữ ngắn: căn trái để không giãn chữ quá mức */
+.pdf-page p.al { text-align: left !important; }
+
+/* ===== Tiêu đề cấp 3 chữ hoa nhỏ (vd "HTTP/2 Framing"): cùng màu xanh ngọc với h4.minor ===== */
+h5.caps { font-size: 15px; font-weight: 500; letter-spacing: 0.02em; color: var(--doc-heading); margin: 14px 0 4px; }
+
+/* ===== Mã nguồn & thông điệp giao thức (HTTP, SMTP, DNS, Python...) ===== */
+/* pre.code-block: khối mã thụt vào, chữ đơn cách, tự xuống dòng khi quá dài, cho phép tách trang (ít nhất 3 dòng mỗi bên) */
+pre.code-block { background: transparent; border: none; border-radius: 0; padding: 0; margin: 6px 0 8px 26px; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.4; color: #1f1f1f; white-space: pre-wrap; overflow: visible; overflow-wrap: anywhere; text-align: left; orphans: 3; widows: 3; }
+pre.code-block code { background: none; padding: 0; font-size: 1em; }
+/* pre.code-box: khối mã/thông điệp trong khung nền xám nhạt (khi bản gốc có khung) */
+pre.code-box { background: #f3f5f7; border: 1px solid #cfd6dd; border-radius: 2px; padding: 8px 12px; margin: 8px 0 10px; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.4; white-space: pre-wrap; overflow: visible; overflow-wrap: anywhere; text-align: left; break-inside: avoid; }
+
+/* ===== Bài tập / câu hỏi ôn tập: khối thường (không grid) để orphans/widows hoạt động ===== */
+.problem { display: block; position: relative; padding-left: 38px; margin: 0 0 6px; break-inside: auto; }
+.problem > .pnum { position: absolute; left: 0; top: 0; width: 34px; box-sizing: border-box; text-align: right; padding-right: 3px; font-weight: 700; }
+.problem p + p { text-indent: 0; margin-top: 4px; }
+.sub { display: block; position: relative; padding-left: 22px; margin: 2px 0 0; }
+.sub > b { position: absolute; left: 0; top: 0; font-weight: 700; }
+.sub > div { min-width: 0; text-align: justify; }
+.problem p, .sub > div { orphans: 3; widows: 3; }
+.problem > div > p:first-child:not(:last-child) { break-after: avoid; }
+.hw-banner, .ws-banner { border-top: 1px solid #333333; padding-top: 6px; margin: 30px 0 10px; font-size: 27px; font-weight: 400; line-height: 1.2; color: var(--doc-box-head); break-after: avoid; break-inside: avoid; }
+.hw-banner.sub-banner { border-top: none; padding-top: 0; font-size: 19px; font-weight: 700; color: var(--doc-heading); margin: 14px 0 8px; }
+.rq-title { font-size: 17px; font-weight: 700; margin: 0 0 6px; break-after: avoid; }
+.rq-sec { font-size: 14px; font-weight: 600; margin: 10px 0 5px; break-after: avoid; }
+.hw-cols { column-gap: 26px; }
+.hw-cols .problem:not(:has(.sub)) { break-inside: avoid; }
+.hw-cols .problem p { break-inside: avoid; }
+.hw-cols .problem, .hw-cols .sub, .hw-cols .problem p, .hw-cols .sub > div { text-align: left; }
+
+/* ===== Phòng thí nghiệm Wireshark & bài tập lập trình ===== */
+.ws-cols { column-gap: 26px; margin: 0 0 12px; }
+.ws-cols .ws-quote { break-inside: avoid; margin: 0 0 12px; }
+.ws-cols > p { margin: 0; }
+.ws-cols p.noindent { text-indent: 0; }
+.ws-quote { border-top: 4px solid var(--doc-quote-rule); border-bottom: 4px solid var(--doc-quote-rule); padding: 10px 6px 8px; }
+.ws-quote p { font-style: italic; text-align: left; }
+.ws-quote p.attrib { font-style: normal; text-align: right; text-indent: 0; margin-top: 10px; padding-right: 30px; }
+.ws-cols p:has(a) { text-align: left !important; }
+
+/* ===== Bài phỏng vấn cuối chương ===== */
+.interview { border-top: 6px solid var(--doc-quote-rule); border-left: none; padding: 12px 0 0 0; margin: 6px 0 0; }
+.iv-kicker { font-size: 26px; font-weight: 700; line-height: 1.15; letter-spacing: 0.5px; margin: 0 0 8px; color: var(--doc-heading); }
+.iv-name { font-size: 27px; font-weight: 400; line-height: 1.15; color: var(--doc-box-head); margin: 0 0 10px; }
+.iv-photo { float: left; width: 132px; margin: 2px 16px 6px 0; break-inside: avoid; }
+.iv-photo .bio-photo { float: none; width: 132px; margin: 0; }
+.iv-photo .credit { font-size: 11.5px; line-height: 1.3; color: var(--doc-ink); margin-top: 5px; }
+.interview h3.q { font-size: 20px; font-weight: 300; line-height: 1.2; margin: 14px 0 7px; break-after: avoid; }
+.interview p { font-size: 12.5px; line-height: 1.42; orphans: 3; widows: 3; }
+.interview p.bio { font-size: 12.5px; }
+.pdf-page .interview { margin-left: 0 !important; margin-right: 0 !important; }
+</style>
+<style>
+/* ===== Hộp (focus/practice), phỏng vấn, bài tập, hình nhiều ảnh ===== */
+/* Màu hộp "Tập trung vào An ninh" (nền be) và "Nguyên lý trong thực tiễn" (vạch đỏ cam) */
+:root { --doc-focus-bg: #faf0da; --doc-focus-head: #b3151b; --doc-practice: #c0392b; }
+/* Hình: chú thích nhãn "Hình 3.x" màu đỏ đặt TRÊN ảnh; lề trên rộng hơn */
+figure.book-fig { margin: 16px 0 12px; }
+.pdf-page.flow:not(.brk) > :first-child:is(figure, pre, ul, ol, table, .case-box, .focus-box, .practice-box, .callout, .def-block) { margin-top: 12px !important; }
+/* Hộp "Tập trung vào An ninh" (Focus on Security): nền be, tiêu đề lớn chữ mảnh, tiêu đề phụ màu đỏ, chữ không chân */
+.focus-box { background: var(--doc-focus-bg); padding: 12px 14px 14px; margin: 18px 0 10px; break-inside: auto; }
+.focus-box .box-kicker { font-size: 25px; font-weight: 400; line-height: 1.2; color: var(--doc-heading); margin: 0 0 4px; }
+.focus-box .box-title { font-size: 22px; font-weight: 400; line-height: 1.2; color: var(--doc-focus-head); margin: 0 0 10px; }
+.focus-box p { font-size: 12.5px; line-height: 1.45; }
+/* Hộp "Nguyên lý trong thực tiễn" (Principles in Practice): nền trắng, vạch đỏ cam dày ở trên và bên trái, tiêu đề chữ đậm lớn */
+.practice-box { border-top: 6px solid var(--doc-practice); border-left: 6px solid var(--doc-practice); padding: 6px 12px 10px 18px; margin: 18px 0 10px; break-inside: auto; }
+.practice-box .box-title { font-size: 26px; font-weight: 700; line-height: 1.2; color: var(--doc-heading); margin: 4px 0 8px; }
+.practice-box p { font-size: 12.5px; line-height: 1.45; }
+/* Hộp tình huống được phép tách qua trang như sách in */
+.pdf-page.flow .case-box { break-inside: auto !important; page-break-inside: auto !important; }
+/* Bài tập / câu hỏi ôn tập: một cột, đủ chiều rộng; hai ý a/b/c lồng nhau dùng .sub */
+.pdf-page .problem.keep { break-inside: avoid !important; page-break-inside: avoid !important; }
+.pdf-page .prog-block, .pdf-page .ws-block { break-inside: auto; page-break-inside: auto; }
+.pdf-page .ws-block { break-inside: avoid; page-break-inside: avoid; }
+.pdf-page .prog-block > p { margin: 0 0 12px; }
+.pdf-page .prog-block h3 { break-after: avoid; }
+.pdf-page .ws-cols p:has(a) { text-align: justify !important; }
+/* Phỏng vấn cuối chương: vạch xanh dương ngang ở trên + vạch dọc bên trái liên tục qua các trang, ảnh chân dung bên phải */
+.pdf-page .interview { border-top: 6px solid var(--doc-quote-rule); border-left: 6px solid var(--doc-quote-rule); padding: 12px 0 0 18px; margin: 0 !important; }
+.interview .iv-photo { float: right; width: 160px; margin: 2px 0 8px 20px; }
+.interview .iv-photo .bio-photo { width: 160px; }
+/* Hình gồm nhiều ảnh cạnh nhau (flex): co đều để vừa khổ chữ, tránh tràn ngang làm trình in thu nhỏ toàn trang */
+figure.book-fig div[style*="flex"] > img { flex: 1 1 0; min-width: 0; width: auto; max-width: 100%; }
+figure.book-fig div[style*="flex"] { max-width: 100%; }
+.pdf-page { overflow-x: clip; }
+/* Danh sách bị ngắt ở ranh giới trang gốc: nối liền, không thêm khoảng cách */
+.pdf-page.flow > ul.ltail, .pdf-page.flow > ol.ltail { margin-top: 0; }
+.pdf-page.flow:has(+ .pdf-page.flow > :is(ul,ol).ltail:first-child) > :is(ul,ol):last-child { margin-bottom: 0; }
+</style>
+<style>
+/* ===== Chống dòng lẻ trong bài tập khi tách trang ===== */
+/* Bài tập: không để lại 1 dòng lẻ khi tách trang */
+.problem p, .sub > div { orphans: 3; widows: 3; }
+.sub:last-child:not(:first-child) { break-before: avoid; }
+</style>
+</head>
